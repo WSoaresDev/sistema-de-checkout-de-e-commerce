@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopFlow — Checkout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header__inner">
+      <a href="#" class="logo">Shop<span>Flow</span></a>
+      <button class="cart-toggle" id="cartToggleBtn" aria-label="Abrir carrinho">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <main class="layout">
+
+    <!-- PRODUCT CATALOG -->
+    <section class="catalog" id="catalog">
+      <div class="catalog__header">
+        <h1>Produtos em Destaque</h1>
+        <p>Selecione os itens para adicionar ao carrinho</p>
+      </div>
+      <div class="products-grid" id="productsGrid">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- CART SIDEBAR -->
+    <aside class="cart-sidebar" id="cartSidebar">
+      <div class="cart-sidebar__header">
+        <h2>Seu Carrinho</h2>
+        <button class="btn-ghost" id="clearCartBtn">Esvaziar</button>
+      </div>
+
+      <div class="cart-items" id="cartItems">
+        <div class="cart-empty" id="cartEmpty">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <p>Seu carrinho está vazio</p>
+        </div>
+      </div>
+
+      <!-- COUPON -->
+      <div class="coupon-section">
+        <div class="coupon-input-group">
+          <input type="text" id="couponInput" placeholder="Cupom de desconto" />
+          <button class="btn-outline" id="applyCouponBtn">Aplicar</button>
+        </div>
+        <p class="coupon-msg" id="couponMsg"></p>
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <div class="order-summary" id="orderSummary">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="subtotalVal">R$ 0,00</span>
+        </div>
+        <div class="summary-row discount-row" id="discountRow" style="display:none">
+          <span>Desconto <span id="discountLabel"></span></span>
+          <span id="discountVal" class="text-green">— R$ 0,00</span>
+        </div>
+        <div class="summary-row">
+          <span>Frete</span>
+          <span id="shippingVal">—</span>
+        </div>
+        <div class="summary-row">
+          <span>Taxas (3%)</span>
+          <span id="taxVal">R$ 0,00</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span id="totalVal">R$ 0,00</span>
+        </div>
+        <div class="shipping-info" id="shippingInfo"></div>
+      </div>
+
+      <button class="btn-primary btn-checkout" id="checkoutBtn" disabled>
+        Ir para Pagamento
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </aside>
+  </main>
+
+  <!-- CHECKOUT MODAL -->
+  <div class="modal-overlay" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="modalClose" aria-label="Fechar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <!-- STEPS INDICATOR -->
+      <div class="steps">
+        <div class="step active" data-step="1"><span>1</span> Dados</div>
+        <div class="step-line"></div>
+        <div class="step" data-step="2"><span>2</span> Endereço</div>
+        <div class="step-line"></div>
+        <div class="step" data-step="3"><span>3</span> Pagamento</div>
+      </div>
+
+      <!-- STEP 1: PERSONAL DATA -->
+      <div class="step-content" id="step1">
+        <h2 id="modalTitle">Seus Dados</h2>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Nome Completo</label>
+            <input type="text" id="fullName" placeholder="João da Silva" />
+            <span class="field-error" id="fullNameErr"></span>
+          </div>
+          <div class="form-group">
+            <label>CPF</label>
+            <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" />
+            <span class="field-error" id="cpfErr"></span>
+          </div>
+          <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="email" placeholder="joao@email.com" />
+            <span class="field-error" id="emailErr"></span>
+          </div>
+          <div class="form-group">
+            <label>Telefone</label>
+            <input type="text" id="phone" placeholder="(11) 99999-9999" maxlength="15" />
+            <span class="field-error" id="phoneErr"></span>
+          </div>
+        </div>
+        <div class="step-actions">
+          <button class="btn-primary" id="toStep2">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: ADDRESS -->
+      <div class="step-content hidden" id="step2">
+        <h2>Endereço de Entrega</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>CEP</label>
+            <input type="text" id="cep" placeholder="00000-000" maxlength="9" />
+            <span class="field-error" id="cepErr"></span>
+          </div>
+          <div class="form-group full-2">
+            <label>Rua / Logradouro</label>
+            <input type="text" id="street" placeholder="Rua das Flores" />
+            <span class="field-error" id="streetErr"></span>
+          </div>
+          <div class="form-group">
+            <label>Número</label>
+            <input type="text" id="number" placeholder="123" />
+            <span class="field-error" id="numberErr"></span>
+          </div>
+          <div class="form-group">
+            <label>Complemento</label>
+            <input type="text" id="complement" placeholder="Apto 4B (opcional)" />
+          </div>
+          <div class="form-group">
+            <label>Bairro</label>
+            <input type="text" id="neighborhood" placeholder="Centro" />
+            <span class="field-error" id="neighborhoodErr"></span>
+          </div>
+          <div class="form-group">
+            <label>Cidade</label>
+            <input type="text" id="city" placeholder="São Paulo" />
+            <span class="field-error" id="cityErr"></span>
+          </div>
+          <div class="form-group">
+            <label>Estado</label>
+            <select id="state">
+              <option value="">Selecione</option>
+              <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+              <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+              <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+              <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+              <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+              <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+              <option selected>SP</option><option>SE</option><option>TO</option>
+            </select>
+            <span class="field-error" id="stateErr"></span>
+          </div>
+        </div>
+        <div class="step-actions">
+          <button class="btn-ghost" id="toStep1Back">← Voltar</button>
+          <button class="btn-primary" id="toStep3">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: PAYMENT -->
+      <div class="step-content hidden" id="step3">
+        <h2>Pagamento</h2>
+
+        <div class="payment-tabs">
+          <button class="pay-tab active" data-method="credit">Crédito</button>
+          <button class="pay-tab" data-method="debit">Débito</button>
+          <button class="pay-tab" data-method="pix">PIX</button>
+          <button class="pay-tab" data-method="boleto">Boleto</button>
+        </div>
+
+        <!-- CARD FORM -->
+        <div id="cardForm">
+          <div class="card-preview" id="cardPreview">
+            <div class="card-preview__inner">
+              <div class="card-flag" id="cardFlagDisplay">
+                <img id="cardFlagImg" src="" alt="" style="display:none" />
+                <span id="cardFlagText">•••• ••••</span>
+              </div>
+              <div class="card-number-display" id="cardNumberDisplay">•••• •••• •••• ••••</div>
+              <div class="card-bottom-display">
+                <span id="cardHolderDisplay">NOME DO TITULAR</span>
+                <span id="cardExpiryDisplay">MM/AA</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Número do Cartão</label>
+              <div class="input-with-icon">
+                <input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" />
+                <div class="card-flag-badge" id="cardFlagBadge"></div>
+              </div>
+              <span class="field-error" id="cardNumberErr"></span>
+            </div>
+            <div class="form-group full">
+              <label>Nome no Cartão</label>
+              <input type="text" id="cardHolder" placeholder="JOÃO DA SILVA" style="text-transform:uppercase" />
+              <span class="field-error" id="cardHolderErr"></span>
+            </div>
+            <div class="form-group">
+              <label>Validade</label>
+              <input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5" />
+              <span class="field-error" id="cardExpiryErr"></span>
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="text" id="cardCvv" placeholder="•••" maxlength="4" />
+              <span class="field-error" id="cardCvvErr"></span>
+            </div>
+            <div class="form-group full" id="installmentsGroup">
+              <label>Parcelamento</label>
+              <select id="installments">
+                <option value="1">1x sem juros</option>
+                <option value="2">2x sem juros</option>
+                <option value="3">3x sem juros</option>
+                <option value="6">6x com juros (1.99%)</option>
+                <option value="12">12x com juros (1.99%)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- PIX -->
+        <div id="pixSection" class="hidden pix-section">
+          <div class="pix-icon">
+            <svg viewBox="0 0 512 512" width="56" fill="#00BDAE"><path d="M242.4 292.5C247.8 287.1 259.1 287.1 264.4 292.5L319.7 347.8C324.1 352.2 332.3 352.2 336.7 347.8L399.5 285.1C403.9 280.7 403.9 272.4 399.5 268L336.7 205.2C332.3 200.8 324.1 200.8 319.7 205.2L264.4 260.5C259.1 265.9 247.8 265.9 242.4 260.5L186.6 204.7C182.3 200.4 174.1 200.4 169.7 204.7L107 267.5C102.6 271.9 102.6 280.1 107 284.5L169.7 347.3C174.1 351.6 182.3 351.6 186.6 347.3L242.4 292.5zM217.6 80C221.1 76.44 226.1 74.29 231.5 74.29C236.8 74.29 242 76.44 245.5 80L303.9 138.4C308.3 142.8 316.5 142.8 320.9 138.4L379.4 79.97C382.9 76.44 388 74.29 393.3 74.29C398.7 74.29 403.8 76.44 407.2 79.97L478.4 151.2C484.1 156.8 484.1 165.9 478.4 171.5L407.2 242.7C403.7 246.2 398.6 248.4 393.3 248.4C387.1 248.4 382 246.2 379.4 242.7L320.9 184.3C316.5 179.9 308.3 179.9 303.9 184.3L245.5 242.7C241.1 247.2 236.8 248.4 231.5 248.4C226.1 248.4 221.1 247.2 217.6 242.7L159.1 184.3C154.8 179.9 146.5 179.9 142.1 184.3L83.69 242.7C80.17 246.2 75.04 248.4 69.74 248.4C64.44 248.4 59.31 246.2 55.79 242.7L-15.41 171.5C-21.13 165.9-21.13 156.8-15.41 151.2L55.79 79.97C59.31 76.44 64.44 74.29 69.74 74.29C75.04 74.29 80.17 76.44 83.69 79.97L142.1 138.4C146.5 142.8 154.8 142.8 159.1 138.4L217.6 80z"/></svg>
+          </div>
+          <h3>Pagamento via PIX</h3>
+          <p>Aprovação imediata após confirmação do pagamento. O QR Code será gerado após a confirmação do pedido.</p>
+          <div class="pix-tag">🔒 Chave PIX protegida pelo gateway seguro</div>
+        </div>
+
+        <!-- BOLETO -->
+        <div id="boletoSection" class="hidden pix-section">
+          <div class="pix-icon" style="font-size: 2.5rem;">🧾</div>
+          <h3>Boleto Bancário</h3>
+          <p>Vencimento em <strong>3 dias úteis</strong>. O boleto será enviado para o seu e-mail após a confirmação.</p>
+          <div class="pix-tag">⚠️ Pode levar até 2 dias úteis para compensar</div>
+        </div>
+
+        <!-- ORDER RECAP -->
+        <div class="order-recap" id="orderRecap">
+          <div class="recap-row"><span>Total a pagar</span><strong id="recapTotal">R$ 0,00</strong></div>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn-ghost" id="toStep2Back">← Voltar</button>
+          <button class="btn-primary btn-pay" id="payBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Finalizar Pedido
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUCCESS SCREEN -->
+  <div class="modal-overlay hidden" id="successModal">
+    <div class="modal modal--success">
+      <div class="success-icon">✓</div>
+      <h2>Pedido Confirmado!</h2>
+      <p>Obrigado pela sua compra. Você receberá um e-mail de confirmação em breve.</p>
+      <p class="order-number">Pedido <strong id="orderNumber">#000000</strong></p>
+      <button class="btn-primary" id="newOrderBtn">Fazer novo pedido</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
